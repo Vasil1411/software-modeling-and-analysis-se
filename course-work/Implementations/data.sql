@@ -1,9 +1,22 @@
+USE master;
+GO
+
+IF DB_ID('FotMobDB') IS NOT NULL
+BEGIN
+    ALTER DATABASE FotMobDB SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
+    DROP DATABASE FotMobDB;
+END
+GO
+
 CREATE DATABASE FotMobDB;
 GO
+
 USE FotMobDB;
 GO
 
-
+-- =============================================
+-- TABLES
+-- =============================================
 
 -- 1. League Table
 CREATE TABLE League (
@@ -102,7 +115,7 @@ CREATE TABLE Match_Event (
 CREATE TABLE News (
     news_id INT IDENTITY(1,1) PRIMARY KEY,
     title VARCHAR(200) NOT NULL,
-    description TEXT,
+    description VARCHAR(MAX),
     published_date DATETIME,
     image_url VARCHAR(255),
     team_id INT FOREIGN KEY REFERENCES Team(team_id)
@@ -139,17 +152,15 @@ CREATE TABLE User_Follow_Player (
 );
 GO
 
-
 -- =============================================
+-- DATA INSERTS
+-- =============================================
+
 -- 1. Insert Leagues
--- =============================================
-
 INSERT INTO League (name, country, logo_url) VALUES 
 ('Premier League', 'England', NULL);
 
--- =============================================
--- 2. Insert Top 6 Teams (No logos or stadium image links)
--- =============================================
+-- 2. Insert Top 6 Teams
 INSERT INTO Team (stadium, name, logo_url, founded_year) VALUES 
 ('Etihad Stadium', 'Manchester City', NULL, 1894),
 ('Old Trafford', 'Manchester United', NULL, 1878),
@@ -162,10 +173,7 @@ INSERT INTO Team (stadium, name, logo_url, founded_year) VALUES
 INSERT INTO League_Team (league_id, team_id) VALUES 
 (1, 1), (1, 2), (1, 3), (1, 4), (1, 5), (1, 6);
 
-
--- =============================================
 -- 3. Insert Managers (Coaches)
--- =============================================
 INSERT INTO Coach (first_name, last_name, nationality, team_id) VALUES 
 ('Enzo', 'Maresca', 'Italian', 1),
 ('Michael', 'Carrick', 'English', 2),
@@ -174,9 +182,7 @@ INSERT INTO Coach (first_name, last_name, nationality, team_id) VALUES
 ('Mikel', 'Arteta', 'Spanish', 5),
 ('Xabi', 'Alonso', 'Spanish', 6);
 
--- =============================================
--- 4. Insert Star Players (Ages updated for October 2026, no image URLs)
--- =============================================
+-- 4. Insert Star Players
 INSERT INTO Player (first_name, last_name, nationality, height, transfer_value, age, weight, image_url, positions, team_id) VALUES 
 -- Manchester City (team_id = 1)
 ('Erling', 'Haaland', 'Norwegian', 1.95, 190000000.00, 26, 88.0, NULL, 'ST', 1),
@@ -207,41 +213,46 @@ INSERT INTO Player (first_name, last_name, nationality, height, transfer_value, 
 ('Joao', 'Pedro', 'Brazilian', 1.86, 80000000.00, 25, 75.0, NULL, 'CAM, ST, LW', 6),
 ('Morgan', 'Rogers', 'English', 1.88, 90000000.00, 28, 77.0, NULL, 'AM, LM, LW', 6);
 
--- =============================================
 -- 5. Insert Referees
--- =============================================
 INSERT INTO Referee (first_name, last_name) VALUES 
 ('Anthony', 'Taylor'),
 ('Michael', 'Oliver'),
 ('Stuart', 'Attwell'),
 ('Simon', 'Hooper');
 
--- =============================================
--- 6. Insert Matches (Autumn 2026 Season context)
--- =============================================
+-- 6. Insert Matches (10 matches total)
 INSERT INTO Match (home_team_score, away_team_score, league_id, referee_id, match_date, status, home_team_id, away_team_id) VALUES 
-(3, 2, 1, 1, '2026-09-14 17:30:00', 'Finished', 1, 5), -- Man City vs Arsenal
-(2, 2, 1, 2, '2026-09-21 15:00:00', 'Finished', 2, 4), -- Man United vs Liverpool
-(1, 3, 1, 3, '2026-10-04 20:00:00', 'Finished', 6, 3), -- Chelsea vs Tottenham
-(2, 1, 1, 4, '2026-10-18 16:30:00', 'Finished', 4, 1); -- Liverpool vs Man City
+(3, 2, 1, 1, '2026-09-14 17:30:00', 'Finished', 1, 5),  -- 1: Man City vs Arsenal
+(2, 2, 1, 2, '2026-09-21 15:00:00', 'Finished', 2, 4),  -- 2: Man United vs Liverpool
+(1, 3, 1, 3, '2026-10-04 20:00:00', 'Finished', 6, 3),  -- 3: Chelsea vs Tottenham
+(2, 1, 1, 4, '2026-10-18 16:30:00', 'Finished', 4, 1),  -- 4: Liverpool vs Man City
+(2, 0, 1, 1, '2026-11-08 17:30:00', 'Finished', 5, 2),  -- 5: Arsenal vs Man United
+(3, 1, 1, 2, '2026-11-15 15:00:00', 'Finished', 4, 6),  -- 6: Liverpool vs Chelsea
+(1, 1, 1, 3, '2026-11-22 20:00:00', 'Finished', 3, 1),  -- 7: Tottenham vs Man City
+(2, 3, 1, 4, '2026-11-29 16:30:00', 'Finished', 2, 6),  -- 8: Man United vs Chelsea
+(0, 2, 1, 1, '2026-12-06 18:00:00', 'Scheduled', 5, 4), -- 9: Arsenal vs Liverpool
+(4, 2, 1, 2, '2026-12-13 15:30:00', 'Scheduled', 1, 3); -- 10: Man City vs Tottenham
 
--- =============================================
--- 7. Insert Match Statistics
--- =============================================
+-- 7. Insert Match Statistics (Match_Stat ID 1 to 10)
 INSERT INTO Match_Stat (possession_home, possession_away, passes, corners, xg_home, xg_away, offsides, saves, shots, fouls, match_id) VALUES 
 (57, 43, 590, 8, 2.30, 1.40, 2, 4, 17, 10, 1),
 (48, 52, 460, 5, 1.50, 1.60, 1, 3, 13, 12, 2),
 (52, 48, 510, 6, 1.20, 2.10, 3, 5, 14, 15, 3),
-(50, 50, 530, 7, 1.90, 1.85, 2, 5, 16, 11, 4);
+(50, 50, 530, 7, 1.90, 1.85, 2, 5, 16, 11, 4),
+(55, 45, 560, 7, 2.10, 0.90, 1, 3, 15, 9, 5),
+(53, 47, 510, 6, 2.40, 1.20, 2, 4, 18, 11, 6),
+(49, 51, 480, 5, 1.10, 1.30, 3, 6, 12, 14, 7),
+(46, 54, 450, 4, 1.40, 2.20, 1, 5, 14, 16, 8),
+(51, 49, 530, 8, 0.80, 1.90, 2, 5, 11, 10, 9),
+(60, 40, 620, 9, 3.10, 1.50, 0, 2, 21, 8, 10);
 
--- =============================================
 -- 8. Insert Match Events (Goals, Cards)
--- =============================================
 INSERT INTO Match_Event (minute, event_type, match_id, player_id) VALUES 
 -- Match 1: Man City vs Arsenal
 (18, 'goal', 1, 1),
 (35, 'yellow_card', 1, 13),
 (52, 'goal', 1, 12),
+(64, 'goal', 1, 2),
 (71, 'goal', 1, 12),
 (89, 'goal', 1, 1),
 
@@ -261,19 +272,51 @@ INSERT INTO Match_Event (minute, event_type, match_id, player_id) VALUES
 (25, 'goal', 4, 9),
 (45, 'yellow_card', 4, 3),
 (60, 'goal', 4, 10),
-(82, 'goal', 4, 1);
+(82, 'goal', 4, 1),
 
--- =============================================
--- 9. Insert News (Autumn 2026 context, no photo URLs)
--- =============================================
+-- Match 5: Arsenal vs Man United
+(22, 'goal', 5, 12),
+(75, 'goal', 5, 14),
+(81, 'yellow_card', 5, 6),
+
+-- Match 6: Liverpool vs Chelsea
+(10, 'goal', 6, 9),
+(34, 'goal', 6, 15),
+(55, 'goal', 6, 10),
+(88, 'goal', 6, 9),
+
+-- Match 7: Tottenham vs Man City
+(40, 'goal', 7, 7),
+(65, 'goal', 7, 1),
+
+-- Match 8: Man United vs Chelsea
+(14, 'goal', 8, 5),
+(29, 'goal', 8, 16),
+(51, 'goal', 8, 4),
+(73, 'goal', 8, 15),
+(89, 'goal', 8, 15),
+
+-- Match 9: Arsenal vs Liverpool
+(30, 'goal', 9, 9),
+(78, 'goal', 9, 11),
+
+-- Match 10: Man City vs Tottenham
+(5, 'goal', 10, 1),
+(19, 'goal', 10, 1),
+(33, 'goal', 10, 7),
+(52, 'goal', 10, 2),
+(67, 'goal', 10, 7),
+(85, 'goal', 10, 1);
+
+-- 9. Insert News
 INSERT INTO News (title, description, published_date, image_url, team_id) VALUES 
 ('Early Title Statement', 'Manchester City defeat Arsenal in a thrilling 5-goal encounter at the Etihad.', '2026-09-15 09:30:00', NULL, 1),
 ('Anfield Stalemate', 'Liverpool and Manchester United share the spoils after a hard-fought draw.', '2026-09-22 10:00:00', NULL, 4),
-('Palmer Masterclass', 'Cole Palmer inspires Chelsea to an impressive away victory over Tottenham.', '2026-10-05 08:45:00', NULL, 6);
+('Son Hat-Trick', 'Heung-min Son scores three as Tottenham claim an impressive 3-1 away win at Stamford Bridge.', '2026-10-05 08:45:00', NULL, 3),
+('Title Race Heats Up', 'Arsenal secure a vital home win against Manchester United as Saka shines.', '2026-11-09 10:00:00', NULL, 5),
+('Haaland Breaks Records Again', 'The Norwegian striker nets a sensational hat-trick in a 6-goal thriller at the Etihad.', '2026-12-14 09:15:00', NULL, 1);
 
--- =============================================
 -- 10. Insert Trophies (Club & Individual for 2025/2026 season)
--- =============================================
 INSERT INTO Trophy (name, season, team_id, player_id) VALUES 
 ('Premier League', '2025/2026', 1, NULL),
 ('FA Cup', '2025/2026', 4, NULL),
@@ -281,17 +324,13 @@ INSERT INTO Trophy (name, season, team_id, player_id) VALUES
 ('Golden Boot', '2025/2026', NULL, 1), -- Erling Haaland
 ('Playmaker of the Season', '2025/2026', NULL, 2); -- Kevin De Bruyne
 
--- =============================================
 -- 11. Insert Users
--- =============================================
 INSERT INTO [User] (email, password) VALUES 
 ('john_cfc@gmail.com', 'hashed_pass_london'),
 ('anfield_king@yahoo.com', 'hashed_pass_reds'),
 ('mancity_fan99@abv.bg', 'hashed_pass_blue');
 
--- =============================================
 -- 12. Insert User Follows (Teams & Players)
--- =============================================
 INSERT INTO User_Follow_Team (user_id, team_id) VALUES 
 (1, 6), -- John follows Chelsea
 (2, 4), -- Anfield king follows Liverpool
@@ -302,8 +341,6 @@ INSERT INTO User_Follow_Player (user_id, player_id) VALUES
 (2, 9),  -- Anfield king follows Mo Salah
 (3, 1);  -- Mancity fan follows Erling Haaland
 GO
-
-
 
 -- =============================================
 -- 3 FUNCTIONS
@@ -422,7 +459,7 @@ BEGIN
 END;
 GO
 
--- 3. Trigger to prevent adding events to matches started more than 5 minutes ago
+-- 3. Trigger to prevent adding events to finished matches
 CREATE TRIGGER trg_PreventEventOnPastMatch
 ON Match_Event
 AFTER INSERT
@@ -432,10 +469,10 @@ BEGIN
         SELECT 1 
         FROM inserted i
         JOIN Match m ON i.match_id = m.match_id
-        WHERE m.match_date < DATEADD(MINUTE, -5, GETDATE())
+        WHERE m.status = 'Finished'
     )
     BEGIN
-        RAISERROR ('Cannot add events to a match that started more than 5 minutes ago!', 16, 1);
+        RAISERROR ('Cannot add events to a finished match!', 16, 1);
         ROLLBACK TRANSACTION;
     END
 END;
