@@ -106,7 +106,7 @@ CREATE TABLE Match_Stat (
 CREATE TABLE Match_Event (
     match_event_id INT IDENTITY(1,1) PRIMARY KEY,
     minute INT NOT NULL,
-    event_type VARCHAR(50) NOT NULL, -- e.g. 'goal', 'yellow_card', 'red_card'
+    event_type VARCHAR(50) NOT NULL, -- e.g. 'goal', 'assist', 'yellow_card', 'red_card', 'substitution', 'penalty_missed', 'var_review'
     match_id INT FOREIGN KEY REFERENCES Match(match_id),
     player_id INT FOREIGN KEY REFERENCES Player(player_id)
 );
@@ -246,67 +246,117 @@ INSERT INTO Match_Stat (possession_home, possession_away, passes, corners, xg_ho
 (51, 49, 530, 8, 0.80, 1.90, 2, 5, 11, 10, 9),
 (60, 40, 620, 9, 3.10, 1.50, 0, 2, 21, 8, 10);
 
--- 8. Insert Match Events (Goals, Cards)
+-- 8. Insert Match Events (Goals, Assists, Cards, Substitutions, Penalties, VAR)
 INSERT INTO Match_Event (minute, event_type, match_id, player_id) VALUES 
--- Match 1: Man City vs Arsenal
+-- Match 1: Man City (1) vs Arsenal (5)
+(18, 'assist', 1, 2),
 (18, 'goal', 1, 1),
 (35, 'yellow_card', 1, 13),
+(41, 'penalty_missed', 1, 14),
+(52, 'assist', 1, 14),
 (52, 'goal', 1, 12),
 (64, 'goal', 1, 2),
 (71, 'goal', 1, 12),
+(76, 'substitution', 1, 3),
+(89, 'assist', 1, 2),
 (89, 'goal', 1, 1),
 
--- Match 2: Man United vs Liverpool
+-- Match 2: Man United (2) vs Liverpool (4)
+(12, 'assist', 2, 4),
 (12, 'goal', 2, 5),
+(27, 'yellow_card', 2, 6),
+(31, 'assist', 2, 11),
 (31, 'goal', 2, 9),
+(58, 'var_review', 2, 5),
+(68, 'assist', 2, 11),
 (68, 'goal', 2, 10),
+(74, 'substitution', 2, 10),
 (84, 'goal', 2, 4),
 
--- Match 3: Chelsea vs Tottenham
+-- Match 3: Chelsea (6) vs Tottenham (3)
+(15, 'assist', 3, 17),
 (15, 'goal', 3, 15),
+(29, 'yellow_card', 3, 16),
+(40, 'assist', 3, 8),
 (40, 'goal', 3, 7),
 (55, 'goal', 3, 7),
+(63, 'red_card', 3, 16),
+(72, 'substitution', 3, 8),
+(79, 'assist', 3, 8),
 (79, 'goal', 3, 7),
 
--- Match 4: Liverpool vs Man City
+-- Match 4: Liverpool (4) vs Man City (1)
+(25, 'assist', 4, 11),
 (25, 'goal', 4, 9),
+(38, 'penalty_missed', 4, 1),
 (45, 'yellow_card', 4, 3),
 (60, 'goal', 4, 10),
+(69, 'substitution', 4, 2),
 (82, 'goal', 4, 1),
+(90, 'yellow_card', 4, 10),
 
--- Match 5: Arsenal vs Man United
+-- Match 5: Arsenal (5) vs Man United (2)
+(22, 'assist', 5, 14),
 (22, 'goal', 5, 12),
+(49, 'var_review', 5, 4),
+(66, 'substitution', 5, 5),
+(75, 'assist', 5, 13),
 (75, 'goal', 5, 14),
 (81, 'yellow_card', 5, 6),
+(88, 'red_card', 5, 6),
 
--- Match 6: Liverpool vs Chelsea
+-- Match 6: Liverpool (4) vs Chelsea (6)
 (10, 'goal', 6, 9),
+(21, 'yellow_card', 6, 17),
 (34, 'goal', 6, 15),
+(55, 'assist', 6, 11),
 (55, 'goal', 6, 10),
+(70, 'substitution', 6, 16),
+(88, 'assist', 6, 11),
 (88, 'goal', 6, 9),
 
--- Match 7: Tottenham vs Man City
+-- Match 7: Tottenham (3) vs Man City (1)
+(19, 'yellow_card', 7, 8),
+(40, 'assist', 7, 8),
 (40, 'goal', 7, 7),
+(54, 'var_review', 7, 1),
+(65, 'assist', 7, 2),
 (65, 'goal', 7, 1),
+(80, 'substitution', 7, 7),
 
--- Match 8: Man United vs Chelsea
+-- Match 8: Man United (2) vs Chelsea (6)
+(14, 'assist', 8, 4),
 (14, 'goal', 8, 5),
+(29, 'assist', 8, 15),
 (29, 'goal', 8, 16),
+(44, 'yellow_card', 8, 4),
 (51, 'goal', 8, 4),
+(62, 'substitution', 8, 17),
 (73, 'goal', 8, 15),
+(89, 'assist', 8, 16),
 (89, 'goal', 8, 15),
 
--- Match 9: Arsenal vs Liverpool
+-- Match 9: Arsenal (5) vs Liverpool (4)
+(16, 'yellow_card', 9, 13),
+(30, 'assist', 9, 11),
 (30, 'goal', 9, 9),
+(59, 'penalty_missed', 9, 12),
+(71, 'substitution', 9, 14),
 (78, 'goal', 9, 11),
 
--- Match 10: Man City vs Tottenham
+-- Match 10: Man City (1) vs Tottenham (3)
+(5, 'assist', 10, 2),
 (5, 'goal', 10, 1),
+(19, 'assist', 10, 3),
 (19, 'goal', 10, 1),
+(33, 'assist', 10, 8),
 (33, 'goal', 10, 7),
+(47, 'yellow_card', 10, 3),
 (52, 'goal', 10, 2),
 (67, 'goal', 10, 7),
-(85, 'goal', 10, 1);
+(74, 'substitution', 10, 2),
+(85, 'goal', 10, 1),
+(91, 'red_card', 10, 8);
 
 -- 9. Insert News
 INSERT INTO News (title, description, published_date, image_url, team_id) VALUES 
@@ -385,7 +435,7 @@ END;
 GO
 
 -- =============================================
--- 3 STORED PROCEDURES
+-- 3 STORED PROCEDURES (WITH VALIDATION)
 -- =============================================
 
 -- 1. Procedure to add a new match event
@@ -396,6 +446,47 @@ CREATE PROCEDURE usp_AddMatchEvent
     @PlayerId INT
 AS
 BEGIN
+    -- Validate minute
+    IF @Minute IS NULL OR @Minute < 1 OR @Minute > 130
+    BEGIN
+        RAISERROR ('Invalid minute! Minute must be between 1 and 130.', 16, 1);
+        RETURN;
+    END
+
+    -- Validate event type
+    IF @EventType IS NULL OR @EventType NOT IN ('goal', 'assist', 'yellow_card', 'red_card', 'substitution', 'penalty_missed', 'var_review')
+    BEGIN
+        RAISERROR ('Invalid event type! Allowed values are: goal, assist, yellow_card, red_card, substitution, penalty_missed, var_review.', 16, 1);
+        RETURN;
+    END
+
+    -- Validate match exists
+    IF NOT EXISTS (SELECT 1 FROM Match WHERE match_id = @MatchId)
+    BEGIN
+        RAISERROR ('Match with the specified ID does not exist.', 16, 1);
+        RETURN;
+    END
+
+    -- Validate player exists
+    IF NOT EXISTS (SELECT 1 FROM Player WHERE player_id = @PlayerId)
+    BEGIN
+        RAISERROR ('Player with the specified ID does not exist.', 16, 1);
+        RETURN;
+    END
+
+    -- Validate player belongs to one of the teams playing in the match
+    IF NOT EXISTS (
+        SELECT 1
+        FROM Match m
+        JOIN Player p ON p.player_id = @PlayerId
+        WHERE m.match_id = @MatchId
+          AND (p.team_id = m.home_team_id OR p.team_id = m.away_team_id)
+    )
+    BEGIN
+        RAISERROR ('The specified player does not belong to either team in this match.', 16, 1);
+        RETURN;
+    END
+
     INSERT INTO Match_Event (minute, event_type, match_id, player_id)
     VALUES (@Minute, @EventType, @MatchId, @PlayerId);
 END;
@@ -408,6 +499,20 @@ CREATE PROCEDURE usp_UpdateMatchScore
     @AwayScore INT
 AS
 BEGIN
+    -- Validate match exists
+    IF NOT EXISTS (SELECT 1 FROM Match WHERE match_id = @MatchId)
+    BEGIN
+        RAISERROR ('Match with the specified ID does not exist.', 16, 1);
+        RETURN;
+    END
+
+    -- Validate scores are not negative or NULL
+    IF @HomeScore IS NULL OR @AwayScore IS NULL OR @HomeScore < 0 OR @AwayScore < 0
+    BEGIN
+        RAISERROR ('Invalid score! Home and away scores must be 0 or greater.', 16, 1);
+        RETURN;
+    END
+
     UPDATE Match
     SET home_team_score = @HomeScore, away_team_score = @AwayScore
     WHERE match_id = @MatchId;
@@ -419,6 +524,13 @@ CREATE PROCEDURE usp_GetPlayersByTeam
     @TeamId INT
 AS
 BEGIN
+    -- Validate team exists
+    IF @TeamId IS NULL OR NOT EXISTS (SELECT 1 FROM Team WHERE team_id = @TeamId)
+    BEGIN
+        RAISERROR ('Team with the specified ID does not exist.', 16, 1);
+        RETURN;
+    END
+
     SELECT player_id, first_name, last_name, positions, transfer_value
     FROM Player
     WHERE team_id = @TeamId;
