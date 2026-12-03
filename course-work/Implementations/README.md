@@ -16,9 +16,9 @@
 ## Структура на проекта
 
 * **`FotMobDB.sql`** – Пълен T-SQL скрипт за създаване на релационната база данни (`FotMobDB`), състояща се от 14 таблици, референтни връзки, примерни данни за сезон 2026/2027 на Висшата лига на Англия, както и програмируеми обекти (3 потребителски функции, 3 съхранени процедури и 3 тригера).
-* **`FotMob_Chen_Notation.png`** – Концептуален модел на базата данни (Chen's Database Notation).
-* **`FotMob_Crows_Foot.png`** – Логически модел на базата данни (Crow's Foot Database Notation).
-* **`FotMob_DataWarehouse_UML.png`** – Физически модел на Data Warehouse архитектурата (UML Database Notation) с таблици факти и таблици измерения.
+* **`FotMob_Chen_Notation.drawio`** – Концептуален модел на базата данни (Chen's Database Notation).
+* **`FotMob_Crows_Foot.drawio`** – Логически модел на базата данни (Crow's Foot Database Notation).
+* **`FotMob_DataWarehouse_UML.odg`** – Физически модел на Data Warehouse архитектурата (UML Database Notation) с таблици факти и таблици измерения.
 * **`FotMob_Report.pbix`** – Интерактивен Power BI доклад за анализ на пазарната стойност на играчите, отбелязаните голове (домакин/гост) и разпределението на мачовите събития.
 
 ---
